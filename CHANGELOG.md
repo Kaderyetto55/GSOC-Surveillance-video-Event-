@@ -39,24 +39,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Video events could not be sent to Kafka, because one value was not valid JSON
+- Motion was never detected, because the threshold was above the highest possible score
+- `/api/events` crashed as soon as one event was stored
+- `requirements.txt` and `docker-compose.yml` were missing, because `.gitignore` blocked them
+
 ### Added
-- Advanced object detection
-- Facial recognition capabilities
-- Behavior analysis
-- Mobile application
-- Cloud integration
-
-### Changed
-- None
-
-### Deprecated
-- None
+- Tests that need no camera, Kafka or MongoDB
 
 ### Removed
-- None
-
-### Fixed
-- None
-
-### Security
-- None 
+- Automatic publishing to PyPI

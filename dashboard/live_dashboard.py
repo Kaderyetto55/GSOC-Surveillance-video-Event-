@@ -1,3 +1,7 @@
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import streamlit as st
 import cv2
 import numpy as np
@@ -275,4 +279,4 @@ def main():
         st.plotly_chart(zone_fig, use_container_width=True)
 
 if __name__ == "__main__":
-    main() 
+    main()

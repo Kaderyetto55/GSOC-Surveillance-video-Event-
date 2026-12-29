@@ -1,4 +1,6 @@
 # Software Requirements Specification (SRS)
+
+> These are the original goals, not a description of what was built. The README says what works today.
 # Surveillance Video Event Detection System
 
 ## 1. Introduction

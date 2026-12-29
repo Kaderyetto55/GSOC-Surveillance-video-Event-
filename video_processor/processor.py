@@ -31,7 +31,8 @@ class VideoProcessor:
         
         # Motion detection parameters
         self.prev_frame = None
-        self.motion_threshold = 1000  # Adjust based on sensitivity needed
+        # The score runs from 0 (nothing changed) to 255 (every pixel changed)
+        self.motion_threshold = 5  # About 2% of the picture
         
         # Streaming parameters
         self.stream_queue = queue.Queue()
@@ -55,7 +56,7 @@ class VideoProcessor:
         motion_score = np.sum(thresh) / thresh.size
         
         self.prev_frame = gray
-        return motion_score > self.motion_threshold, motion_score
+        return bool(motion_score > self.motion_threshold), float(motion_score)
 
     def detect_objects(self, frame: np.ndarray) -> Dict:
         """Detect faces, bodies, and eyes in the frame."""
@@ -96,7 +97,8 @@ class VideoProcessor:
         return {
             'lighting_change': float(lighting_change),
             'tampering_score': float(tampering_score),
-            'is_anomaly': lighting_change > 0.5 or tampering_score > 0.8
+            # bool() because JSON cannot store NumPy's own true and false
+            'is_anomaly': bool(lighting_change > 0.5 or tampering_score > 0.8)
         }
 
     def process_frame(self, frame: np.ndarray, zone: str) -> Dict:
@@ -206,4 +208,4 @@ if __name__ == "__main__":
     # Example usage with webcam
     # processor.start_stream(0, "entrance")  # 0 is usually the default webcam
     # time.sleep(60)  # Run for 60 seconds
-    # processor.stop_stream() 
+    # processor.stop_stream()

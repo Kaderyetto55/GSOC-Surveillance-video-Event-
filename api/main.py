@@ -41,7 +41,8 @@ async def get_events(
     if zone:
         query['zone'] = zone
     
-    events = list(collection.find(query).sort('timestamp', -1).limit(limit))
+    # Leave out MongoDB's own _id, which cannot be turned into JSON
+    events = list(collection.find(query, {'_id': 0}).sort('timestamp', -1).limit(limit))
     return events
 
 @app.get("/api/events/stats")
@@ -89,7 +90,7 @@ async def get_event_trends(
         query['zone'] = zone
     
     # Get events
-    events = list(collection.find(query))
+    events = list(collection.find(query, {'_id': 0}))
     
     if not events:
         return {"message": "No events found in the specified time range"}
@@ -111,4 +112,4 @@ async def get_event_trends(
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    mongo_client.close() 
+    mongo_client.close()

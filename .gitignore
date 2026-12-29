@@ -62,14 +62,8 @@ ENV/
 *.xlsx
 *.ppt
 *.pptx
-*.txt
 *.csv
-*.json
 *.xml
-*.yaml
-*.yml
-*.ini
-*.cfg
 *.conf
 *.config
 *.properties
@@ -90,4 +84,5 @@ ENV/
 *.swo
 *~
 .DS_Store
-Thumbs.db 
+Thumbs.db
+.pytest_cache/

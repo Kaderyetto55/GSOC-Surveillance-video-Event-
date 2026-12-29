@@ -14,7 +14,7 @@ setup(
         "python-dateutil",
         "pytest",
         "streamlit",
-        "opencv-python",
+        "opencv-python<5",
         "numpy",
         "plotly",
     ],

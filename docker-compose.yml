@@ -1,0 +1,17 @@
+# Kafka and MongoDB for local use only. Neither has a password, so both listen
+# on this computer and nowhere else.
+services:
+  kafka:
+    image: apache/kafka:3.9.0
+    ports:
+      - "127.0.0.1:9092:9092"
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:

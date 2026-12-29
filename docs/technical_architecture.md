@@ -1,4 +1,6 @@
 # Technical Architecture Specification
+
+> This is the original design, not a description of what was built. The README says what works today.
 # Surveillance Video Event Detection System
 
 ## 1. System Architecture Diagram
@@ -232,7 +234,6 @@ services:
       - "8001:8001"
     environment:
       - MONGODB_URI=mongodb://mongodb:27017
-      - JWT_SECRET=your-secret-key
 
   dashboard:
     image: surveillance-dashboard
@@ -261,7 +262,6 @@ MONGODB_DB=surveillance
 # API
 API_HOST=0.0.0.0
 API_PORT=8000
-JWT_SECRET=your-secret-key
 
 # Dashboard
 REFRESH_INTERVAL=5

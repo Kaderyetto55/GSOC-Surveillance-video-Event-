@@ -1,154 +1,70 @@
-# Surveillance Video Event Detection System
+# Surveillance Video Event Detection
 
-A real-time video surveillance system that detects and analyzes events using computer vision and machine learning techniques.
+**An early project that watches video, notes faces, bodies, motion and covered cameras, and stores each event for a dashboard.**
 
-## Features
+It uses OpenCV's older ready-made detectors, not a trained model of mine. Use it only on video you have the right to record. It uses no footage, procedures or data from any employer.
 
-- Real-time video processing and event detection
-- Face and body detection using OpenCV
-- Motion detection and analysis
-- Real-time dashboard with live camera feed
-- Event statistics and analytics
-- Alert system for high-confidence events
-- RESTful API for data access
-- MongoDB integration for event storage
-- Kafka for event streaming
+## How it works
 
-## System Architecture
+1. **Video processor:** checks every 30th frame for faces, bodies, motion and unusual lighting
+2. **Kafka:** passes each event along
+3. **Event processor:** saves events in MongoDB
+4. **API and dashboard:** show what was saved
 
-The system consists of several interconnected components:
-1. Video Processing Module
-2. Event Detection Engine
-3. Data Storage System
-4. Real-time Monitoring Dashboard
-5. API Server
-6. Alert System
+## What the tests caught
 
-For detailed technical specifications, see [Technical Architecture](docs/technical_architecture.md).
+The project looked finished, but its main path had never been tested. Three tests failed on the original code:
 
-## Prerequisites
+- **No video event could be sent.** One value was a type that JSON cannot store, so the first frame crashed.
+- **Motion was never detected.** The alarm level was 1,000, and the highest possible score is 255. It is like a smoke alarm set to go off at a temperature the room cannot reach.
+- **The events page of the API crashed** as soon as one event was stored.
 
-- Python 3.11 or higher
-- OpenCV 4.x
-- MongoDB 5.x
-- Kafka 3.x
-- Docker (optional)
+All three are fixed. The setup files were also missing, because `.gitignore` blocked every `.txt` and `.yml` file.
 
-## Installation
+## Run it
 
-1. Clone the repository:
+Needs Python 3.11 or later, and Docker for Kafka and MongoDB.
+
 ```bash
-git clone https://github.com/Kaderyetto55/GSOC-Surveillance-video-Event-.git
-cd GSOC-Surveillance-video-Event-
-```
-
-2. Create and activate a virtual environment:
-```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
-
-3. Install dependencies:
-```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-4. Set up environment variables:
-```bash
 cp .env.example .env
-# Edit .env with your configuration
+docker compose up -d
 ```
 
-## Usage
+Then, each in its own terminal:
 
-1. Start the required services (MongoDB, Kafka):
 ```bash
-docker-compose up -d
+python event_processor/processor.py                            # saves events
+python data_generator/generator.py                             # sends random events, no camera needed
+uvicorn api.main:app --reload                                  # API, with docs at localhost:8000/docs
+streamlit run dashboard/app.py                                 # dashboard
 ```
 
-2. Start the FastAPI server:
-```bash
-uvicorn api.main:app --reload
-```
+To use real video instead of random events:
 
-3. Launch the Streamlit dashboard:
 ```bash
-streamlit run dashboard/live_dashboard.py
-```
-
-4. Process a video file:
-```bash
-python scripts/process_video.py path/to/your/video.mp4 entrance
-```
-
-5. Stream from camera:
-```bash
+python scripts/process_video.py path/to/video.mp4 entrance
 python scripts/stream_camera.py --zone entrance
 ```
 
-## API Documentation
+The API has `/api/events`, `/api/events/stats` and `/api/events/trends`.
 
-The API documentation is available at `http://localhost:8000/docs` when the FastAPI server is running.
-
-### Main Endpoints
-
-- `/api/events`: Get events with filtering options
-- `/api/events/recent`: Get recent events
-- `/api/events/stats`: Get event statistics
-- `/api/dashboard-stats`: Get dashboard statistics
-- `/api/access-logs`: Get access logs
-- `/api/intrusion-alerts`: Get intrusion alerts
-
-## Dashboard Features
-
-- Live camera feed with detection boxes
-- Real-time event statistics
-- Event timeline visualization
-- Heatmap of events by zone and type
-- Confidence score distribution
-- Alert panel for high-confidence events
-- Recent events table
-
-## Development
-
-### Project Structure
-
-```
-surveillance-video-event/
-├── api/                    # FastAPI server
-├── dashboard/             # Streamlit dashboard
-├── docs/                  # Documentation
-├── scripts/               # Utility scripts
-├── tests/                 # Test files
-├── video_processor/       # Video processing module
-├── .env.example          # Example environment variables
-├── docker-compose.yml    # Docker services configuration
-├── requirements.txt      # Python dependencies
-└── README.md            # Project documentation
-```
-
-### Running Tests
+## Test it
 
 ```bash
-pytest tests/
+pytest
 ```
 
-## Contributing
+The tests need no camera, Kafka or MongoDB.
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+## Limitations
 
-## License
+- The tests cover the video processor and one API page. The full chain with Kafka, MongoDB, a camera and the dashboards has not been run since these fixes.
+- "Confidence" is only the number of faces and bodies divided by ten. It is not a probability, and a high-confidence alert needs nine or more people in view.
+- Accuracy has never been measured. These detectors miss people who are side-on, far away or partly hidden, and may not work equally well for every skin tone.
+- The lighting check compares each frame with a fixed level, so a camera that is dark every night raises an alert every night.
+- The API has no login. Keep it on your own computer.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- OpenCV for computer vision capabilities
-- FastAPI for the API framework
-- Streamlit for the dashboard
-- MongoDB for data storage
-- Kafka for event streaming 
+Built by Abdoul Kader Camara

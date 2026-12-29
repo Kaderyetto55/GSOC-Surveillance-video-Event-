@@ -1,3 +1,7 @@
+import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import argparse
 import time
 from video_processor.processor import VideoProcessor
@@ -5,7 +9,6 @@ import cv2
 import numpy as np
 from datetime import datetime
 import json
-import os
 from dotenv import load_dotenv
 from kafka import KafkaProducer
 
@@ -212,4 +215,4 @@ def main():
     streamer.stream_camera(args.camera, args.zone, not args.no_display)
 
 if __name__ == "__main__":
-    main() 
+    main()
